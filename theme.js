@@ -1,6 +1,6 @@
 /*
  * Tali's List — the Tali's Notes design's own touches (clouds, mist, day/night).
- * The board itself is ../app.js; this file only adds looks through window.TL_HOOKS.
+ * The board itself is app.js; this file only adds looks through window.TL_HOOKS.
  */
 (function () {
   'use strict';
@@ -71,12 +71,12 @@
 
   function tones(dark, vivid) {
     if (dark) {
-      const top = mix(mix([0x3a, 0x33, 0x5e], [0xb7, 0xa6, 0xee], 0.4), [255, 255, 255], 0.45);
+      const top = mix(mix([0x3a, 0x30, 0x35], [0xc4, 0xa9, 0xb4], 0.4), [255, 255, 255], 0.45);
       return { tints: Array(TONES).fill(top.join(',')), shade: null, peak: vivid ? 0.38 : 0.26, smooth: true, hold: 0, underside: 0.4, vivid: vivid };
     }
-    const white = [255, 255, 255], belly = [0xe3, 0xe8, 0xfc], accent = [0x7a, 0x4e, 0xd6], lilac = [0xc9, 0xb6, 0xff];
-    const top = vivid ? mix(white, lilac, 0.4) : white;
-    const low = vivid ? mix(white, lilac, 0.8) : mix(white, belly, 0.7);
+    const white = [255, 255, 255], belly = [0xdf, 0xea, 0xec], accent = [0x78, 0x59, 0x64], blush = [0xdc, 0xc4, 0xcd];
+    const top = vivid ? mix(white, blush, 0.4) : white;
+    const low = vivid ? mix(white, blush, 0.8) : mix(white, belly, 0.7);
     return { tints: Array.from({ length: TONES }, function (_, i) { return mix(top, low, i / (TONES - 1)).join(','); }),
              shade: mix(belly, accent, vivid ? 0.55 : 0.22).join(','),
              peak: vivid ? 1 : 0.95, smooth: false, hold: vivid ? 0.18 : 0, underside: vivid ? 0.7 : 0.4, vivid: vivid };
@@ -180,7 +180,7 @@
 
   // ---- Hooks the board calls ----
   window.TL_HOOKS = {
-    // Deleted cards melt into the app's lilac deletion mist.
+    // Deleted cards melt into the soft mauve deletion mist.
     beforeDelete: function (cards) {
       cards.forEach(function (card, i) {
         if (!card) return;

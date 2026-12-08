@@ -10,464 +10,419 @@
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <script>
+    try { var t = localStorage.getItem('tl_theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
   <style>
+    /* ---- Tali's Notes look in the original colours: teal-taupe sky, white clouds, soft surfaces (light and dark) ---- */
     :root {
-      --bg-base: #F4F3EE;
-      --col-bg: #D5C7BC;
-      --primary: #785964;
-      --hover-item: #93B7BE;
-      --text-dark: #454545;
+      --bg: #f4f3ee;
+      --surface: #ffffff;
+      --surface-soft: rgba(255, 255, 255, 0.72);
+      --sunken: #ece5df;
+      --ink: #3d3537;
+      --muted: #6e6265;
+      --faint: #a2979a;
+      --accent: #785964;
+      --accent-2: #977482;
+      --accent-soft: #efe6e9;
+      --blue: #7fa7af;
+      --blue-soft: #e5eff1;
+      --gold: #b89f8c;
+      --gold-soft: #f1eae4;
+      --line: #e3dad3;
       --danger: #e63946;
+      --shadow: rgba(120, 89, 100, 0.16);
+      --scrim: rgba(45, 36, 39, 0.4);
+      --sky-a: #c6dde1;
+      --sky-b: #e4d6cf;
+      --is-day: 1;
+      --ease: cubic-bezier(.23, 1, .32, 1);
+      color-scheme: light;
     }
-    body {
-      background-color: var(--bg-base);
-      color: var(--text-dark);
-      font-family: "Heebo", system-ui, -apple-system, sans-serif;
-      margin: 0;
-      padding: 20px;
-      box-sizing: border-box;
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #1a1618; --surface: #262022; --surface-soft: rgba(38, 32, 34, 0.78); --sunken: #201b1d;
+        --ink: #f2eced; --muted: #c0b4b7; --faint: #92868a; --accent: #c99fb0; --accent-2: #a87e8f;
+        --accent-soft: #3a2c32; --blue: #93b7be; --blue-soft: #1e2e31; --gold: #d5c7bc; --gold-soft: #352f2a;
+        --line: #3a3134; --danger: #ff6b76; --shadow: rgba(0, 0, 0, 0.35); --scrim: rgba(0, 0, 0, 0.55);
+        --sky-a: #1c2d33; --sky-b: #382a32; --is-day: 0; color-scheme: dark;
+      }
     }
-    * { box-sizing: border-box; }
-    button, input, select, textarea { font-family: inherit; }
-    .header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: white;
-      padding: 16px;
-      border-radius: 8px;
-      margin-bottom: 20px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    :root[data-theme="dark"] {
+      --bg: #1a1618; --surface: #262022; --surface-soft: rgba(38, 32, 34, 0.78); --sunken: #201b1d;
+      --ink: #f2eced; --muted: #c0b4b7; --faint: #92868a; --accent: #c99fb0; --accent-2: #a87e8f;
+      --accent-soft: #3a2c32; --blue: #93b7be; --blue-soft: #1e2e31; --gold: #d5c7bc; --gold-soft: #352f2a;
+      --line: #3a3134; --danger: #ff6b76; --shadow: rgba(0, 0, 0, 0.35); --scrim: rgba(0, 0, 0, 0.55);
+      --sky-a: #1c2d33; --sky-b: #382a32; --is-day: 0; color-scheme: dark;
     }
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .header-icon {
-      background: var(--primary);
-      color: white;
-      padding: 8px 12px;
-      border-radius: 6px;
-    }
-    .header h1 { margin: 0; color: var(--primary); font-size: 24px; }
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .icon-btn {
-      background: none;
-      border: none;
-      color: #888;
-      cursor: pointer;
-      font-size: 18px;
-      padding: 8px;
-      border-radius: 6px;
-      transition: all 0.2s;
-    }
-    .icon-btn:hover { color: var(--primary); background: #f3f3f3; }
 
-    .controls-wrapper { margin-bottom: 24px; }
-    .top-input-row { display: flex; gap: 10px; flex-wrap: wrap; }
-    .add-form {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      flex: 1;
-      min-width: 280px;
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.5 "Heebo", system-ui, -apple-system, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
     }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    .wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding-inline: 20px; }
+
+    /* While the theme turns, colours ease over instead of flipping at once. */
+    html.turning, html.turning *:not(.orb):not(.twinkle):not(.switch-cloud):not(.face) {
+      transition: background-color 420ms ease, color 420ms ease, border-color 420ms ease, box-shadow 420ms ease !important;
+    }
+
+    /* ---- The sky: teal into taupe, clouds drifting to and fro; tap one and it bursts into mist ---- */
+    .sky {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, transparent 35%, var(--bg) 100%), linear-gradient(120deg, var(--sky-a), var(--sky-b));
+      padding-block: 18px 34px;
+    }
+    .cloud { position: absolute; z-index: 1; animation: drift var(--p, 16s) ease-in-out infinite alternate; animation-delay: var(--delay, 0s); }
+    @keyframes drift { from { transform: translateX(calc(var(--d, 10px) * -1)); } to { transform: translateX(var(--d, 10px)); } }
+    .face { position: relative; cursor: pointer; transition: opacity 1100ms var(--ease), transform 1100ms var(--ease), filter 1100ms var(--ease); }
+    .face img { display: block; width: 100%; height: auto; -webkit-user-drag: none; user-select: none; }
+    /* The cloud pictures come from Tali's Notes with lilac bellies; tint them to the original mauve. */
+    .face img.day, .switch-cloud img.day { filter: hue-rotate(80deg) saturate(.5); }
+    .face img.night, .switch-cloud img.night { filter: hue-rotate(80deg) saturate(.4) brightness(.8); }
+    /* At night the pale clouds can sit behind the greeting on phones: a soft shadow keeps it readable. */
+    .greeting-card h1 { text-shadow: 0 2px 14px color-mix(in srgb, var(--bg) calc((1 - var(--is-day)) * 90%), transparent); }
+    .face .night { position: absolute; inset: 0; }
+    .face .day { opacity: var(--is-day); }
+    .face .night { opacity: calc(1 - var(--is-day)); }
+    .face.gone { opacity: 0; transform: scale(1.08); filter: blur(8px); transition-duration: 200ms; pointer-events: none; }
+    .c1 { width: 210px; top: 70px; right: -40px; --d: 8px; --p: 14s; }
+    .c2 { width: 260px; top: 6px; left: 30%; --d: 14px; --p: 20s; --delay: -6s; }
+    .c3 { width: 190px; top: 84px; left: -30px; --d: 8px; --p: 12s; --delay: -3s; }
+    .c4 { width: 110px; top: 128px; right: 26%; --d: 5px; --p: 23s; --delay: -9s; }
+    .sparkle { position: absolute; width: 11px; height: 11px; color: #fff; opacity: 0.9; z-index: 1; }
+    @media (prefers-reduced-motion: reduce) { .cloud { animation: none; } }
+    .sky .wrap { position: relative; z-index: 3; pointer-events: none; }
+    .sky .wrap button, .sky .wrap a { pointer-events: auto; }
+
+    #mist { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2500; }
+
+    nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.25rem; color: var(--ink); }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: #fff;
+      background: linear-gradient(135deg, var(--accent-2), var(--accent)); box-shadow: 0 8px 18px var(--shadow);
+    }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .icon-btn {
+      width: 42px; height: 42px; display: grid; place-items: center;
+      background: var(--surface-soft); border: 1px solid var(--line); color: var(--muted);
+      border-radius: 14px; cursor: pointer; font-size: 16px;
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      transition: transform 160ms var(--ease), color 160ms, background 160ms, box-shadow 160ms;
+    }
+    .icon-btn:hover { color: var(--accent); box-shadow: 0 8px 18px -10px var(--shadow); }
+    .icon-btn:active { transform: scale(0.92); }
+
+    /* The theme switch: a cloud with the sun (day) or moon (night) peeking out behind it. */
+    .sky-switch {
+      position: relative; flex: none; width: 64px; height: 42px; padding: 0; border: 0; background: none; cursor: pointer;
+      -webkit-tap-highlight-color: transparent; border-radius: 14px; transition: transform 160ms var(--ease);
+    }
+    .sky-switch:active { transform: scale(0.94); }
+    .orb { position: absolute; right: 8px; top: 2px; width: 20px; height: 20px; border-radius: 50%; transition: opacity 180ms ease; }
+    .sun { background: radial-gradient(circle at 35% 35%, #fff6c9, #ffd45c 58%, #f7a93b); box-shadow: 0 0 12px 4px rgba(255, 200, 80, 0.5); opacity: var(--is-day); }
+    .moon { background: radial-gradient(circle at 40% 40%, #ffffff, #e6e1ff 70%); filter: drop-shadow(0 0 6px rgba(220, 210, 255, 0.7));
+            -webkit-mask: radial-gradient(circle at 78% 28%, transparent 7px, #000 7.5px); mask: radial-gradient(circle at 78% 28%, transparent 7px, #000 7.5px);
+            opacity: calc(1 - var(--is-day)); }
+    .twinkle { position: absolute; width: 7px; height: 7px; color: #fff; opacity: calc(1 - var(--is-day)); transform: scale(calc(1 - var(--is-day)));
+               transition: opacity 300ms ease 260ms, transform 360ms var(--ease) 260ms; }
+    .tw1 { left: 6px; top: 4px; } .tw2 { left: 30px; top: 0; width: 5px; height: 5px; }
+    .switch-cloud { position: absolute; left: 0; bottom: 0; width: 54px; transition: opacity 260ms var(--ease), transform 260ms var(--ease), filter 260ms; }
+    .switch-cloud img { display: block; width: 100%; height: auto; }
+    .switch-cloud .night { position: absolute; inset: 0; }
+    .switch-cloud .day { opacity: var(--is-day); }
+    .switch-cloud .night { opacity: calc(1 - var(--is-day)); }
+    .switch-cloud.gone { opacity: 0; transform: scale(1.08); filter: blur(6px); transition-duration: 200ms; }
+    .switch-cloud.forming { opacity: 0; transform: scale(0.96) translateY(2px); transition: none; }
+
+    .greeting-card { padding-top: 64px; }
+    .greeting-card h1 {
+      margin: 0; font-weight: 800; font-size: clamp(1.9rem, 5.2vw, 3.1rem); line-height: 1.08; letter-spacing: -0.01em;
+      text-wrap: balance; animation: rise 700ms var(--ease) both;
+    }
+    .header-email {
+      display: inline-block; margin-top: 10px; padding: 3px 12px; border-radius: 999px; font-size: 13px; font-weight: 500;
+      color: var(--muted); background: var(--surface-soft); border: 1px solid var(--line); direction: ltr;
+      animation: rise 700ms var(--ease) 80ms both;
+    }
+    .header-email:empty { display: none; }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+    /* ---- Adding a task ---- */
+    .controls-wrapper { margin: -8px 0 26px; position: relative; z-index: 4; }
+    .top-input-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .add-form { display: flex; flex-direction: column; gap: 10px; flex: 1; min-width: 280px; }
     .add-form-main { display: flex; gap: 10px; width: 100%; }
     .add-form input[type="text"] {
-      flex: 1;
-      padding: 0 16px;
-      height: 48px;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      font-size: 16px;
-      background: white;
+      flex: 1; height: 52px; padding: 0 18px; font-size: 16px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+      box-shadow: 0 10px 26px -18px var(--shadow);
+      transition: border-color 160ms, box-shadow 160ms;
     }
-    .add-form input:focus { outline: none; border-color: var(--primary); }
+    .add-form input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent); }
+    .add-form input::placeholder { color: var(--faint); }
     .due-drawer {
-      display: none;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      background: white;
-      padding: 10px 14px;
-      border-radius: 6px;
-      border: 1px solid #e0dcd5;
-      width: 100%;
-      max-width: 480px;
-      animation: fadeIn 0.2s ease;
+      display: none; flex-wrap: wrap; align-items: center; gap: 10px;
+      background: var(--surface); padding: 12px 16px; border-radius: 18px; border: 1px solid var(--line);
+      width: 100%; max-width: 500px; box-shadow: 0 16px 34px -22px var(--shadow);
+      animation: drawer 320ms var(--ease);
     }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(-4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .due-drawer i { color: var(--primary); }
-    .due-drawer .flatpickr-input {
-      border: none;
-      font-size: 14px;
-      color: var(--text-dark);
-      background: transparent;
-      cursor: pointer;
-      width: 190px;
-      outline: none;
-    }
-    .clear-due-mini {
-      background: none;
-      border: none;
-      color: #999;
-      cursor: pointer;
-      font-size: 14px;
-      display: none;
-    }
+    @keyframes drawer { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: none; } }
+    .due-drawer i { color: var(--accent); }
+    .due-drawer .flatpickr-input { border: none; font-size: 14px; background: transparent; cursor: pointer; width: 190px; outline: none; color: var(--ink); }
+    .due-drawer .drawer-split { width: 100%; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 2px; }
+    .clear-due-mini { background: none; border: none; color: var(--faint); cursor: pointer; font-size: 14px; display: none; }
     .clear-due-mini:hover { color: var(--danger); }
 
     .add-form button[type="submit"], .bulk-delete-btn {
-      height: 48px;
-      width: 170px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      color: white;
-      border: none;
-      border-radius: 6px;
-      font-weight: bold;
-      font-size: 16px;
-      cursor: pointer;
-      transition: opacity 0.2s;
-      flex-shrink: 0;
+      height: 52px; width: 160px; display: flex; align-items: center; justify-content: center; gap: 8px;
+      color: #fff; border: none; border-radius: 16px; font-weight: 700; font-size: 16px; cursor: pointer; flex-shrink: 0;
+      transition: transform 160ms var(--ease), box-shadow 160ms;
     }
-    .add-form button[type="submit"] { background: var(--primary); }
-    .add-form button[type="submit"]:hover { opacity: 0.9; }
-    .bulk-delete-btn { background: var(--danger); display: none; }
-    .bulk-delete-btn:hover { opacity: 0.9; }
+    .add-form button[type="submit"] { background: linear-gradient(135deg, var(--accent-2), var(--accent)); box-shadow: 0 10px 24px var(--shadow); }
+    .add-form button[type="submit"]:hover { box-shadow: 0 14px 30px var(--shadow); }
+    .add-form button[type="submit"]:active, .bulk-delete-btn:active { transform: scale(0.96); }
+    .bulk-delete-btn { background: var(--danger); display: none; box-shadow: 0 10px 24px -8px color-mix(in srgb, var(--danger) 50%, transparent); animation: rise 260ms var(--ease); }
 
-    .flatpickr-day.selected, .flatpickr-day.selected:hover {
-      background: var(--primary) !important;
-      border-color: var(--primary) !important;
+    /* ---- Flatpickr in the same clothes ---- */
+    .flatpickr-calendar { border-radius: 18px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 24px 48px -20px var(--shadow) !important; background: var(--surface); font-family: "Heebo", sans-serif; }
+    .flatpickr-calendar.open { animation: pop 260ms var(--ease); }
+    .flatpickr-day.selected, .flatpickr-day.selected:hover { background: var(--accent) !important; border-color: var(--accent) !important; }
+    .flatpickr-day.today { border-color: var(--accent-2); }
+    .flatpickr-months .flatpickr-month, .flatpickr-current-month .flatpickr-monthDropdown-months, span.flatpickr-weekday { color: var(--ink); fill: var(--ink); }
+    :root[data-theme="dark"] .flatpickr-calendar, :root[data-theme="dark"] .flatpickr-day, :root[data-theme="dark"] .flatpickr-time input, :root[data-theme="dark"] .flatpickr-time .flatpickr-am-pm { color: var(--ink); }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .flatpickr-day, :root:not([data-theme="light"]) .flatpickr-time input { color: var(--ink); }
     }
-    .fp-footer {
-      display: flex;
-      gap: 8px;
-      padding: 8px;
-      border-top: 1px solid #e6e6e6;
-      background: #fafafa;
-    }
-    .fp-confirm-btn {
-      flex: 1;
-      background: var(--primary);
-      color: white;
-      border: none;
-      border-radius: 5px;
-      padding: 7px 0;
-      font-weight: bold;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    .fp-confirm-btn:hover { opacity: 0.9; }
-    .fp-clear-btn {
-      background: #e5e5e5;
-      color: var(--text-dark);
-      border: none;
-      border-radius: 5px;
-      padding: 7px 14px;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    .fp-clear-btn:hover { background: #d5d5d5; }
+    .flatpickr-day:hover, .flatpickr-time input:hover { background: var(--accent-soft); border-color: var(--accent-soft); }
+    .flatpickr-day.flatpickr-disabled, .flatpickr-day.prevMonthDay, .flatpickr-day.nextMonthDay { color: var(--faint) !important; }
+    .flatpickr-calendar.arrowTop:before, .flatpickr-calendar.arrowTop:after { display: none; }
+    .fp-footer { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--line); background: var(--sunken); }
+    .fp-confirm-btn { flex: 1; background: linear-gradient(135deg, var(--accent-2), var(--accent)); color: #fff; border: none; border-radius: 12px; padding: 8px 0; font-weight: 700; font-size: 14px; cursor: pointer; }
+    .fp-clear-btn { background: var(--accent-soft); color: var(--accent); border: none; border-radius: 12px; padding: 8px 16px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .fp-confirm-btn:active, .fp-clear-btn:active { transform: scale(0.96); }
 
-    .loader {
-      text-align: center;
-      color: var(--primary);
-      font-weight: bold;
-      margin-top: 32px;
-    }
-    .board {
-      display: none;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-      gap: 20px;
-    }
+    /* ---- Board ---- */
+    .loader { text-align: center; color: var(--accent); font-weight: 600; margin-top: 40px; }
+    .board { display: none; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; padding-bottom: 48px; }
     .col {
-      background: var(--col-bg);
-      border-top: 4px solid var(--primary);
-      border-radius: 8px;
-      padding: 16px;
-      min-height: 400px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      background: var(--surface-soft); border: 1px solid var(--line); border-radius: 26px; padding: 16px;
+      min-height: 400px; display: flex; flex-direction: column; gap: 12px;
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      transition: box-shadow 220ms var(--ease), border-color 220ms, background 220ms, transform 220ms var(--ease);
     }
-    .col-title {
-      font-weight: bold;
-      font-size: 18px;
-      color: var(--primary);
-      margin: 0 0 8px 0;
-      display: flex;
-      align-items: center;
-    }
-    .count-badge {
-      background: white;
-      color: var(--primary);
-      font-size: 12px;
-      padding: 2px 8px;
-      border-radius: 12px;
-      margin-right: 8px;
-    }
-    .task-list { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+    .col-title { font-weight: 800; font-size: 1.15rem; margin: 2px 4px 6px; display: flex; align-items: center; gap: 10px; color: var(--ink); }
+    .col-title::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--dot, var(--accent)); box-shadow: 0 0 0 4px var(--dot-soft, var(--accent-soft)); }
+    .col[data-status="todo"] { --dot: var(--blue); --dot-soft: var(--blue-soft); }
+    .col[data-status="in-progress"] { --dot: var(--gold); --dot-soft: var(--gold-soft); }
+    .col[data-status="done"] { --dot: var(--accent); --dot-soft: var(--accent-soft); }
+    .count-badge { background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; margin-inline-start: auto; }
+    .task-list { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+
     .task-card {
-      background: white;
-      border: 1px solid #e5e7eb;
-      padding: 14px 16px;
-      border-radius: 6px;
-      cursor: grab;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+      background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; border-radius: 18px;
+      cursor: grab; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+      box-shadow: 0 10px 24px -20px var(--shadow);
+      transition: transform 180ms var(--ease), box-shadow 180ms var(--ease), border-color 180ms, opacity 180ms;
     }
-    .task-card:hover { border-color: var(--hover-item); }
+    .task-card:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); box-shadow: 0 16px 30px -20px var(--shadow); transform: translateY(-2px); }
     .task-card:active { cursor: grabbing; }
+    .task-card.rise-in { animation: rise 520ms var(--ease) both; animation-delay: var(--delay, 0ms); }
+    .task-card.just-added { animation: landed 620ms var(--ease) both; }
+    .task-card.just-moved { animation: landed 560ms var(--ease) both; }
+    @keyframes landed {
+      0% { opacity: 0; transform: translateY(-8px) scale(0.96); box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent); }
+      45% { opacity: 1; box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 18%, transparent); }
+      100% { opacity: 1; transform: none; box-shadow: 0 10px 24px -20px var(--shadow); }
+    }
     .task-main { display: flex; align-items: flex-start; gap: 10px; flex: 1; }
-    .task-checkbox {
-      width: 18px;
-      height: 18px;
-      margin-top: 2px;
-      cursor: pointer;
-      accent-color: var(--primary);
-      flex-shrink: 0;
+    .task-checkbox { width: 18px; height: 18px; margin-top: 3px; cursor: pointer; accent-color: var(--accent); flex-shrink: 0; }
+    .task-content { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+    .task-title-row { display: flex; align-items: center; gap: 6px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+    .urgent-mark {
+      color: #fff; background: var(--danger); font-weight: 900; font-size: 12px; flex-shrink: 0;
+      width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center;
+      animation: beat 2.4s var(--ease) infinite;
     }
-    .task-content { display: flex; flex-direction: column; gap: 4px; flex: 1; }
-    .task-title-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 500;
-      line-height: 1.3;
+    @keyframes beat { 0%, 70%, 100% { transform: scale(1); } 80% { transform: scale(1.18); } }
+    .task-due { font-size: 12.5px; color: var(--muted); }
+    .task-due i { color: var(--faint); }
+    .task-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .card-action-btn, .move-btn {
+      width: 30px; height: 30px; display: grid; place-items: center; border-radius: 10px; cursor: pointer;
+      transition: background 160ms, color 160ms, transform 160ms var(--ease);
     }
-    .urgent-mark { color: var(--danger); font-weight: 900; font-size: 17px; flex-shrink: 0; }
-    .task-due { font-size: 12px; color: #888; }
-    .task-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .card-action-btn { color: #999; cursor: pointer; font-size: 15px; padding: 4px; }
-    .card-action-btn:hover { color: var(--primary); }
-    .move-btn { color: var(--primary); cursor: pointer; font-size: 18px; padding: 4px; }
-    .move-btn:hover { color: var(--hover-item); }
+    .card-action-btn { color: var(--faint); font-size: 14px; }
+    .card-action-btn:hover { color: var(--accent); background: var(--accent-soft); }
+    .move-btn { color: var(--accent); font-size: 16px; }
+    .move-btn:hover { background: var(--accent-soft); transform: translateX(-3px); }
+    .card-action-btn:active, .move-btn:active { transform: scale(0.88); }
 
-    /* עיצוב תתי-משימות */
+    /* Subtasks */
     .subtasks-toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 12px;
-      color: var(--primary);
-      background: #f4f1ee;
-      border: none;
-      border-radius: 4px;
-      padding: 2px 8px;
-      margin-top: 4px;
-      cursor: pointer;
-      width: fit-content;
-      font-weight: 500;
+      display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;
+      color: var(--accent); background: var(--accent-soft); border: none; border-radius: 999px;
+      padding: 3px 10px; margin-top: 4px; cursor: pointer; width: fit-content;
+      transition: transform 160ms var(--ease);
     }
-    .subtasks-toggle:hover { background: #e8e2dc; }
+    .subtasks-toggle:active { transform: scale(0.95); }
+    .subtasks-list { display: none; flex-direction: column; gap: 6px; margin-top: 6px; padding-top: 8px; border-top: 1px dashed var(--line); }
+    .subtasks-list.open { display: flex; animation: drawer 280ms var(--ease); }
+    .subtask-item { display: flex; align-items: center; gap: 8px; font-size: 13.5px; cursor: pointer; transition: opacity 0.2s; }
+    .subtask-item input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+    .subtask-item span { transition: opacity 220ms, color 220ms; }
+    .subtask-item.done span { text-decoration: line-through; opacity: 0.45; }
 
-    .subtasks-list {
-      display: none;
-      flex-direction: column;
-      gap: 6px;
-      margin-top: 6px;
-      padding-top: 6px;
-      border-top: 1px dashed #e5e7eb;
-    }
-    .subtasks-list.open { display: flex; }
-
-    .subtask-item {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 13px;
-      color: var(--text-dark);
-      cursor: pointer;
-      transition: opacity 0.2s;
-    }
-    .subtask-item input[type="checkbox"] {
-      width: 14px;
-      height: 14px;
-      accent-color: var(--primary);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .subtask-item.done span {
-      text-decoration: line-through;
-      opacity: 0.45;
-    }
-
-    .subtask-editor-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-top: 8px;
-    }
+    .subtask-editor-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
     .subtask-editor-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #f9f8f6;
-      padding: 6px 10px;
-      border-radius: 5px;
-      border: 1px solid #e6e2dc;
-      font-size: 13px;
+      display: flex; align-items: center; justify-content: space-between; background: var(--sunken);
+      padding: 7px 12px; border-radius: 12px; border: 1px solid var(--line); font-size: 13.5px; animation: rise 260ms var(--ease);
     }
-    .subtask-remove-btn {
-      background: none;
-      border: none;
-      color: #999;
-      cursor: pointer;
-      font-size: 13px;
-    }
+    .subtask-remove-btn { background: none; border: none; color: var(--faint); cursor: pointer; font-size: 13px; }
     .subtask-remove-btn:hover { color: var(--danger); }
-    .subtask-add-row {
-      display: flex;
-      gap: 6px;
-      margin-top: 6px;
-    }
-    .subtask-add-row input {
-      flex: 1;
-      padding: 6px 10px !important;
-      height: 36px !important;
-      font-size: 14px !important;
-    }
+    .subtask-add-row { display: flex; gap: 6px; margin-top: 4px; }
+    .subtask-add-row input { flex: 1; padding: 6px 12px !important; height: 38px !important; font-size: 14px !important; border-radius: 12px !important; box-shadow: none !important; }
     .subtask-add-btn {
-      background: var(--primary);
-      color: white;
-      border: none;
-      border-radius: 5px;
-      padding: 0 12px;
-      height: 36px;
-      font-size: 13px;
-      font-weight: bold;
-      cursor: pointer;
-      flex-shrink: 0;
+      background: var(--accent-soft); color: var(--accent); border: none; border-radius: 12px; padding: 0 14px;
+      height: 38px; font-size: 13px; font-weight: 700; cursor: pointer; flex-shrink: 0; transition: transform 160ms var(--ease);
     }
+    .subtask-add-btn:active { transform: scale(0.94); }
 
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.45);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-    }
-    .modal-box {
-      background: white;
-      padding: 24px 28px;
-      border-radius: 10px;
-      width: 92%;
-      max-width: 440px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-    .modal-box h2 { margin-top: 0; color: var(--primary); font-size: 20px; }
-    .field-group { margin-bottom: 14px; text-align: right; }
-    .field-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: var(--text-dark); }
-    .modal-box input[type="text"], .modal-box input[type="url"], .modal-box input[type="email"], .modal-box select {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      font-size: 15px;
-      background: white;
-    }
-    .checkbox-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: #f9f8f6;
-      padding: 10px 12px;
-      border-radius: 6px;
-      border: 1px solid #e6e2dc;
-      margin-top: 6px;
-    }
-    .checkbox-group input { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; }
-    .checkbox-group label { margin: 0; font-weight: 500; cursor: pointer; }
-    .modal-actions { display: flex; gap: 10px; margin-top: 18px; }
-    .btn-primary {
-      flex: 1;
-      height: 42px;
-      background: var(--primary);
-      color: white;
-      border: none;
-      border-radius: 6px;
-      font-size: 15px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .btn-secondary {
-      flex: 1;
-      height: 42px;
-      background: #e5e5e5;
-      color: var(--text-dark);
-      border: none;
-      border-radius: 6px;
-      font-size: 15px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    /* החשבון המחובר (מתחת לברכה) */
-    .header-email { font-size: 12px; color: #888; margin-top: 2px; direction: ltr; text-align: right; }
-
-    /* גרירה באצבע (טלפון/טאבלט) */
+    /* ---- Finger drag ---- */
     @media (hover: none) {
       .task-card { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+      .task-card:hover { transform: none; }
     }
-    .task-card.drag-source { opacity: 0.4; }
-    .drag-ghost { box-shadow: 0 10px 24px rgba(0,0,0,0.22); border-color: var(--hover-item); cursor: grabbing; }
-    .col.drag-over { box-shadow: inset 0 0 0 3px var(--hover-item); }
+    .task-card.drag-source { opacity: 0.35; transform: scale(0.97); }
+    .drag-ghost {
+      transform: rotate(-2deg) scale(1.04); border-color: var(--accent) !important; cursor: grabbing;
+      box-shadow: 0 26px 50px -16px var(--shadow), 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent) !important;
+      animation: lift 220ms var(--ease);
+    }
+    @keyframes lift { from { transform: none; } to { transform: rotate(-2deg) scale(1.04); } }
+    .col.drag-over { border-color: var(--accent); background: color-mix(in srgb, var(--accent-soft) 70%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent); transform: scale(1.01); }
 
-    .signin-text { margin: 0 0 18px; color: #666; }
+    /* ---- Modals ---- */
+    .modal-overlay {
+      position: fixed; inset: 0; background: var(--scrim); display: none; align-items: center; justify-content: center; z-index: 1000;
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fade 220ms ease;
+    }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+    .modal-box {
+      background: var(--surface); padding: 26px 28px; border-radius: 26px; width: 92%; max-width: 440px;
+      border: 1px solid var(--line); box-shadow: 0 30px 60px -20px var(--shadow); max-height: 90vh; overflow-y: auto;
+      animation: pop 300ms var(--ease);
+    }
+    @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(0.96); } to { opacity: 1; transform: none; } }
+    .modal-box h2 { margin-top: 0; font-size: 1.35rem; font-weight: 800; color: var(--ink); }
+    .modal-box h2 i { color: var(--accent); }
+    .field-group { margin-bottom: 14px; text-align: right; }
+    .field-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: var(--muted); }
+    .modal-box input[type="text"], .modal-box input[type="url"], .modal-box input[type="email"], .modal-box select {
+      width: 100%; padding: 11px 14px; border: 1px solid var(--line); border-radius: 14px; font-size: 15px; background: var(--surface);
+      transition: border-color 160ms, box-shadow 160ms;
+    }
+    /* On phones the date field is the phone's own picker. */
+    .modal-box input.flatpickr-mobile {
+      width: 100%; padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; font-size: 15px;
+      background: var(--surface); min-height: 44px; text-align: right;
+    }
+    .due-drawer input.flatpickr-mobile { border: 1px solid var(--line); border-radius: 12px; padding: 6px 10px; background: var(--surface); font-size: 14px; }
+    .modal-box input:focus, .modal-box select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent); }
+    .checkbox-group { display: flex; align-items: center; gap: 10px; background: var(--sunken); padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); margin-top: 6px; }
+    .checkbox-group input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+    .checkbox-group label { margin: 0; font-weight: 500; cursor: pointer; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+    .btn-primary, .btn-secondary {
+      flex: 1; height: 46px; border: none; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer;
+      transition: transform 160ms var(--ease), box-shadow 160ms;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--accent-2), var(--accent)); color: #fff; box-shadow: 0 10px 24px var(--shadow); }
+    .btn-secondary { background: var(--accent-soft); color: var(--accent); }
+    .btn-primary:active, .btn-secondary:active { transform: scale(0.97); }
+    .modal-text { margin: 0 0 16px; color: var(--muted); }
     #gsi-button { display: flex; justify-content: center; min-height: 44px; }
-    .signin-msg { display: none; margin-top: 14px; font-size: 14px; color: var(--primary); }
+    .signin-msg { display: none; margin-top: 14px; font-size: 14px; color: var(--accent); }
+
+    @media (max-width: 600px) {
+      .wrap { padding-inline: 14px; }
+      .c1 { width: 150px; top: 90px; right: -40px; }
+      .c2 { width: 170px; top: 56px; left: 26%; }
+      .c3 { width: 130px; top: 120px; left: -30px; }
+      .c4 { display: none; }
+      .brand span { display: none; }
+      .icon-btn { width: 38px; height: 38px; border-radius: 12px; }
+      .greeting-card { padding-top: 54px; }
+      .add-form button[type="submit"], .bulk-delete-btn { width: 110px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+    }
   </style>
 </head>
 <body>
-  <div style="max-width: 1100px; margin: 0 auto;">
-    <div class="header">
-      <div class="header-right">
-        <div class="header-icon"><i class="fas fa-tasks"></i></div>
-        <div>
-          <h1 id="greeting-title">לוח משימות</h1>
-          <div id="user-email-label" class="header-email"></div>
+  <canvas id="mist" aria-hidden="true"></canvas>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs><symbol id="sparkle" viewBox="0 0 12 12"><path fill="currentColor" d="M6 0l1.3 4.7L12 6l-4.7 1.3L6 12 4.7 7.3 0 6l4.7-1.3z"/></symbol></defs>
+  </svg>
+
+  <header class="sky">
+    <div class="cloud c1"><div class="face"><img class="day" src="img/cloud-mid-day.webp" alt=""><img class="night" src="img/cloud-mid-night.webp" alt=""></div></div>
+    <div class="cloud c2"><div class="face"><img class="day" src="img/cloud-big-day.webp" alt=""><img class="night" src="img/cloud-big-night.webp" alt=""></div></div>
+    <div class="cloud c3"><div class="face"><img class="day" src="img/cloud-right-day.webp" alt=""><img class="night" src="img/cloud-right-night.webp" alt=""></div></div>
+    <div class="cloud c4"><div class="face"><img class="day" src="img/cloud-small1-day.webp" alt=""><img class="night" src="img/cloud-small1-night.webp" alt=""></div></div>
+    <svg class="sparkle" style="top:40px;right:20%"><use href="#sparkle"/></svg>
+    <svg class="sparkle" style="top:120px;left:12%;width:9px;height:9px"><use href="#sparkle"/></svg>
+    <svg class="sparkle" style="top:28px;left:22%;width:8px;height:8px"><use href="#sparkle"/></svg>
+
+    <div class="wrap">
+      <nav>
+        <div class="brand"><div class="brand-icon"><i class="fas fa-tasks"></i></div><span>Tali's List</span></div>
+        <div class="header-actions">
+          <button class="icon-btn" title="סנכרן עכשיו ממודל" onclick="manualSync()">
+            <i id="sync-icon" class="fas fa-sync-alt"></i>
+          </button>
+          <button class="icon-btn" title="הגדרות מודל, סבבים והתראות" onclick="openSettingsModal()">
+            <i class="fas fa-cog"></i>
+          </button>
+          <button class="icon-btn" title="שינוי שם" onclick="openNameModal()">
+            <i class="fas fa-pen"></i>
+          </button>
+          <button class="icon-btn" id="signout-btn" title="התנתקות / החלפת חשבון" onclick="signOut()" style="display: none;">
+            <i class="fas fa-sign-out-alt"></i>
+          </button>
+          <button class="sky-switch" id="skySwitch" type="button" aria-label="מצב לילה">
+            <span class="orb sun" aria-hidden="true"></span>
+            <span class="orb moon" aria-hidden="true"></span>
+            <svg class="twinkle tw1" aria-hidden="true"><use href="#sparkle"/></svg>
+            <svg class="twinkle tw2" aria-hidden="true"><use href="#sparkle"/></svg>
+            <span class="switch-cloud" id="switchCloud" aria-hidden="true"><img class="day" src="img/cloud-right-day.webp" alt=""><img class="night" src="img/cloud-right-night.webp" alt=""></span>
+          </button>
         </div>
-      </div>
-      <div class="header-actions">
-        <button class="icon-btn" title="סנכרן עכשיו ממודל" onclick="manualSync()">
-          <i id="sync-icon" class="fas fa-sync-alt"></i>
-        </button>
-        <button class="icon-btn" title="הגדרות מודל, סבבים והתראות" onclick="openSettingsModal()">
-          <i class="fas fa-cog"></i>
-        </button>
-        <button class="icon-btn" title="שינוי שם" onclick="openNameModal()">
-          <i class="fas fa-pen"></i>
-        </button>
-        <button class="icon-btn" id="signout-btn" title="התנתקות / החלפת חשבון" onclick="signOut()" style="display: none;">
-          <i class="fas fa-sign-out-alt"></i>
-        </button>
+      </nav>
+      <div class="greeting-card">
+        <h1 id="greeting-title">לוח משימות</h1>
+        <div id="user-email-label" class="header-email"></div>
       </div>
     </div>
+  </header>
 
+  <main class="wrap">
     <div class="controls-wrapper">
       <div class="top-input-row">
         <form class="add-form" onsubmit="event.preventDefault(); addTask();">
           <div class="add-form-main">
             <input type="text" id="task-input" placeholder="מה צריך לעשות?" autocomplete="off" oninput="toggleDueDrawer()">
-            <button type="submit">הוסף</button>
+            <button type="submit"><i class="fas fa-plus"></i> הוסף</button>
           </div>
           <div id="due-drawer" class="due-drawer">
             <i class="far fa-calendar-alt"></i>
@@ -475,7 +430,7 @@
             <button type="button" id="clear-due-btn" class="clear-due-mini" title="נקה תאריך" onclick="clearAddDue()">
               <i class="fas fa-times"></i>
             </button>
-            <div style="width: 100%; border-top: 1px solid #eee; padding-top: 8px; margin-top: 4px;">
+            <div class="drawer-split">
               <div class="subtask-add-row">
                 <input type="text" id="new-subtask-input" placeholder="הוסף תת-משימה (רשות)..." onkeydown="if(event.key==='Enter'){event.preventDefault(); addDraftSubtask('new');}">
                 <button type="button" class="subtask-add-btn" onclick="addDraftSubtask('new')">+ הוסף</button>
@@ -506,13 +461,13 @@
         <div id="done-list" class="task-list"></div>
       </div>
     </div>
-  </div>
+  </main>
 
-  <!-- חלון כניסה עם Google -->
+  <!-- כניסה עם Google -->
   <div id="signin-modal" class="modal-overlay">
     <div class="modal-box" style="text-align: center;">
       <h2>ברוכים הבאים! 👋</h2>
-      <p class="signin-text">כדי שהלוח יהיה זהה בטלפון, בטאבלט ובמחשב, נכנסים עם חשבון Google.</p>
+      <p class="modal-text">כדי שהלוח יהיה זהה בטלפון, בטאבלט ובמחשב, נכנסים עם חשבון Google.</p>
       <div id="gsi-button"></div>
       <div id="signin-msg" class="signin-msg"></div>
     </div>
@@ -522,7 +477,7 @@
   <div id="name-modal" class="modal-overlay">
     <div class="modal-box" style="text-align: center;">
       <h2>ברוכים הבאים! 👋</h2>
-      <p style="margin: 0 0 14px; color: #666;">איך קוראים לך? השם יישמר עבור הברכה האישית.</p>
+      <p class="modal-text">איך קוראים לך? השם יישמר עבור הברכה האישית.</p>
       <form onsubmit="event.preventDefault(); submitName();">
         <input type="text" id="name-input" placeholder="השם שלך..." autocomplete="off" required>
         <div class="modal-actions">
@@ -607,6 +562,7 @@
   <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
   <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/he.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="theme.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

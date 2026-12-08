@@ -14,6 +14,30 @@
     try { var t = localStorage.getItem('tl_theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
   </script>
   <style>
+    /* Registered so the whole palette can fade between day and night at one pace (header and page together). */
+    @property --bg { syntax: '<color>'; inherits: true; initial-value: #f4f3ee; }
+    @property --surface { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+    @property --surface-soft { syntax: '<color>'; inherits: true; initial-value: rgba(255, 255, 255, 0.72); }
+    @property --sunken { syntax: '<color>'; inherits: true; initial-value: #ece5df; }
+    @property --ink { syntax: '<color>'; inherits: true; initial-value: #3d3537; }
+    @property --muted { syntax: '<color>'; inherits: true; initial-value: #6e6265; }
+    @property --faint { syntax: '<color>'; inherits: true; initial-value: #a2979a; }
+    @property --accent { syntax: '<color>'; inherits: true; initial-value: #785964; }
+    @property --accent-2 { syntax: '<color>'; inherits: true; initial-value: #977482; }
+    @property --accent-soft { syntax: '<color>'; inherits: true; initial-value: #efe6e9; }
+    @property --blue { syntax: '<color>'; inherits: true; initial-value: #7fa7af; }
+    @property --blue-soft { syntax: '<color>'; inherits: true; initial-value: #e5eff1; }
+    @property --gold { syntax: '<color>'; inherits: true; initial-value: #b89f8c; }
+    @property --gold-soft { syntax: '<color>'; inherits: true; initial-value: #f1eae4; }
+    @property --line { syntax: '<color>'; inherits: true; initial-value: #e3dad3; }
+    @property --danger { syntax: '<color>'; inherits: true; initial-value: #e63946; }
+    @property --shadow { syntax: '<color>'; inherits: true; initial-value: rgba(120, 89, 100, 0.16); }
+    @property --scrim { syntax: '<color>'; inherits: true; initial-value: rgba(45, 36, 39, 0.4); }
+    @property --sky-a { syntax: '<color>'; inherits: true; initial-value: #c6dde1; }
+    @property --sky-b { syntax: '<color>'; inherits: true; initial-value: #e4d6cf; }
+    @property --col-bg { syntax: '<color>'; inherits: true; initial-value: #d5c7bc; }
+    @property --col-line { syntax: '<color>'; inherits: true; initial-value: #785964; }
+
     /* ---- Tali's Notes look in the original colours: teal-taupe sky, white clouds, soft surfaces (light and dark) ---- */
     :root {
       --bg: #f4f3ee;
@@ -36,6 +60,8 @@
       --scrim: rgba(45, 36, 39, 0.4);
       --sky-a: #c6dde1;
       --sky-b: #e4d6cf;
+      --col-bg: #d5c7bc;
+      --col-line: #785964;
       --is-day: 1;
       --ease: cubic-bezier(.23, 1, .32, 1);
       color-scheme: light;
@@ -46,7 +72,7 @@
         --ink: #f2eced; --muted: #c0b4b7; --faint: #92868a; --accent: #c99fb0; --accent-2: #a87e8f;
         --accent-soft: #3a2c32; --blue: #93b7be; --blue-soft: #1e2e31; --gold: #d5c7bc; --gold-soft: #352f2a;
         --line: #3a3134; --danger: #ff6b76; --shadow: rgba(0, 0, 0, 0.35); --scrim: rgba(0, 0, 0, 0.55);
-        --sky-a: #1c2d33; --sky-b: #382a32; --is-day: 0; color-scheme: dark;
+        --sky-a: #1c2d33; --sky-b: #382a32; --col-bg: #2d2624; --col-line: #9c7584; --is-day: 0; color-scheme: dark;
       }
     }
     :root[data-theme="dark"] {
@@ -54,7 +80,7 @@
       --ink: #f2eced; --muted: #c0b4b7; --faint: #92868a; --accent: #c99fb0; --accent-2: #a87e8f;
       --accent-soft: #3a2c32; --blue: #93b7be; --blue-soft: #1e2e31; --gold: #d5c7bc; --gold-soft: #352f2a;
       --line: #3a3134; --danger: #ff6b76; --shadow: rgba(0, 0, 0, 0.35); --scrim: rgba(0, 0, 0, 0.55);
-      --sky-a: #1c2d33; --sky-b: #382a32; --is-day: 0; color-scheme: dark;
+      --sky-a: #1c2d33; --sky-b: #382a32; --col-bg: #2d2624; --col-line: #9c7584; --is-day: 0; color-scheme: dark;
     }
 
     * { box-sizing: border-box; }
@@ -70,9 +96,8 @@
     .wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding-inline: 20px; }
 
     /* While the theme turns, colours ease over instead of flipping at once. */
-    html.turning, html.turning *:not(.orb):not(.twinkle):not(.switch-cloud):not(.face) {
-      transition: background-color 420ms ease, color 420ms ease, border-color 420ms ease, box-shadow 420ms ease !important;
-    }
+    /* The palette itself fades, so everything drawn from it (the sky gradient included) changes in step. */
+    html.turning { transition: --bg 480ms ease, --surface 480ms ease, --surface-soft 480ms ease, --sunken 480ms ease, --ink 480ms ease, --muted 480ms ease, --faint 480ms ease, --accent 480ms ease, --accent-2 480ms ease, --accent-soft 480ms ease, --blue 480ms ease, --blue-soft 480ms ease, --gold 480ms ease, --gold-soft 480ms ease, --line 480ms ease, --danger 480ms ease, --shadow 480ms ease, --scrim 480ms ease, --sky-a 480ms ease, --sky-b 480ms ease, --col-bg 480ms ease, --col-line 480ms ease; }
 
     /* ---- The sky: teal into taupe, clouds drifting to and fro; tap one and it bursts into mist ---- */
     .sky {
@@ -81,8 +106,8 @@
       background: linear-gradient(180deg, transparent 35%, var(--bg) 100%), linear-gradient(120deg, var(--sky-a), var(--sky-b));
       padding-block: 18px 34px;
     }
-    .cloud { position: absolute; z-index: 1; animation: drift var(--p, 16s) ease-in-out infinite alternate; animation-delay: var(--delay, 0s); }
-    @keyframes drift { from { transform: translateX(calc(var(--d, 10px) * -1)); } to { transform: translateX(var(--d, 10px)); } }
+    .cloud { position: absolute; z-index: 1; animation: drift var(--p, 16s) ease-in-out infinite alternate; animation-delay: var(--delay, 0s); will-change: transform; backface-visibility: hidden; }
+    @keyframes drift { from { transform: translate3d(calc(var(--d, 10px) * -1), 0, 0) rotate(0.01deg); } to { transform: translate3d(var(--d, 10px), 0, 0) rotate(0.01deg); } }
     .face { position: relative; cursor: pointer; transition: opacity 1100ms var(--ease), transform 1100ms var(--ease), filter 1100ms var(--ease); }
     .face img { display: block; width: 100%; height: auto; -webkit-user-drag: none; user-select: none; }
     /* The cloud pictures come from Tali's Notes with lilac bellies; tint them to the original mauve. */
@@ -215,9 +240,8 @@
     .loader { text-align: center; color: var(--accent); font-weight: 600; margin-top: 40px; }
     .board { display: none; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; padding-bottom: 48px; }
     .col {
-      background: var(--surface-soft); border: 1px solid var(--line); border-radius: 26px; padding: 16px;
+      background: var(--col-bg); border: 1px solid transparent; border-top: 4px solid var(--col-line); border-radius: 18px; padding: 16px;
       min-height: 400px; display: flex; flex-direction: column; gap: 12px;
-      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
       transition: box-shadow 220ms var(--ease), border-color 220ms, background 220ms, transform 220ms var(--ease);
     }
     .col-title { font-weight: 800; font-size: 1.15rem; margin: 2px 4px 6px; display: flex; align-items: center; gap: 10px; color: var(--ink); }
@@ -309,7 +333,7 @@
       animation: lift 220ms var(--ease);
     }
     @keyframes lift { from { transform: none; } to { transform: rotate(-2deg) scale(1.04); } }
-    .col.drag-over { border-color: var(--accent); background: color-mix(in srgb, var(--accent-soft) 70%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent); transform: scale(1.01); }
+    .col.drag-over { border-color: var(--accent); border-top-color: var(--col-line); background: color-mix(in srgb, var(--accent-soft) 45%, var(--col-bg)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent); transform: scale(1.01); }
 
     /* ---- Modals ---- */
     .modal-overlay {

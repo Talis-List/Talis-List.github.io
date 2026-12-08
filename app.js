@@ -156,10 +156,24 @@
         auto_select: false,
         cancel_on_tap_outside: true
       });
-      google.accounts.id.renderButton(holder, {
-        theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', locale: 'he', width: 260
-      });
+      renderGsiButton(holder);
       gsiRendered = true;
+      // Match the button to day/night when the theme switch is used while the sign-in window is open.
+      new MutationObserver(function () { renderGsiButton(holder); })
+        .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    });
+  }
+
+  function pageIsDark() {
+    const t = document.documentElement.dataset.theme;
+    return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+
+  function renderGsiButton(holder) {
+    holder.innerHTML = '';
+    google.accounts.id.renderButton(holder, {
+      theme: pageIsDark() ? 'filled_black' : 'outline',
+      size: 'large', shape: 'pill', text: 'signin_with', locale: 'he', width: 260
     });
   }
 

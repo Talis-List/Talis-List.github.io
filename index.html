@@ -351,6 +351,8 @@
     .btn-primary:active, .btn-secondary:active { transform: scale(0.97); }
     .modal-text { margin: 0 0 16px; color: var(--muted); }
     #gsi-button { display: flex; justify-content: center; min-height: 44px; }
+    /* Google's button is a light-mode frame: matching its colour scheme stops the browser painting a white box behind it at night. */
+    #gsi-button iframe { color-scheme: light; }
     .signin-msg { display: none; margin-top: 14px; font-size: 14px; color: var(--accent); }
 
     @media (max-width: 600px) {

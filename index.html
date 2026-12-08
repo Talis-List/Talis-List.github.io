@@ -1,3 +1,612 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tali's List</title></head>
-<body style="font-family:system-ui,sans-serif;text-align:center;padding:60px 20px;color:#454545;background:#F4F3EE"><h1 style="color:#785964">Tali's List</h1><p>בקרוב…</p></body></html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tali's List</title>
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <style>
+    :root {
+      --bg-base: #F4F3EE;
+      --col-bg: #D5C7BC;
+      --primary: #785964;
+      --hover-item: #93B7BE;
+      --text-dark: #454545;
+      --danger: #e63946;
+    }
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-dark);
+      font-family: "Heebo", system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    * { box-sizing: border-box; }
+    button, input, select, textarea { font-family: inherit; }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: white;
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header-icon {
+      background: var(--primary);
+      color: white;
+      padding: 8px 12px;
+      border-radius: 6px;
+    }
+    .header h1 { margin: 0; color: var(--primary); font-size: 24px; }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .icon-btn {
+      background: none;
+      border: none;
+      color: #888;
+      cursor: pointer;
+      font-size: 18px;
+      padding: 8px;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+    .icon-btn:hover { color: var(--primary); background: #f3f3f3; }
+
+    .controls-wrapper { margin-bottom: 24px; }
+    .top-input-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .add-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      min-width: 280px;
+    }
+    .add-form-main { display: flex; gap: 10px; width: 100%; }
+    .add-form input[type="text"] {
+      flex: 1;
+      padding: 0 16px;
+      height: 48px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 16px;
+      background: white;
+    }
+    .add-form input:focus { outline: none; border-color: var(--primary); }
+    .due-drawer {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: white;
+      padding: 10px 14px;
+      border-radius: 6px;
+      border: 1px solid #e0dcd5;
+      width: 100%;
+      max-width: 480px;
+      animation: fadeIn 0.2s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .due-drawer i { color: var(--primary); }
+    .due-drawer .flatpickr-input {
+      border: none;
+      font-size: 14px;
+      color: var(--text-dark);
+      background: transparent;
+      cursor: pointer;
+      width: 190px;
+      outline: none;
+    }
+    .clear-due-mini {
+      background: none;
+      border: none;
+      color: #999;
+      cursor: pointer;
+      font-size: 14px;
+      display: none;
+    }
+    .clear-due-mini:hover { color: var(--danger); }
+
+    .add-form button[type="submit"], .bulk-delete-btn {
+      height: 48px;
+      width: 170px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+      flex-shrink: 0;
+    }
+    .add-form button[type="submit"] { background: var(--primary); }
+    .add-form button[type="submit"]:hover { opacity: 0.9; }
+    .bulk-delete-btn { background: var(--danger); display: none; }
+    .bulk-delete-btn:hover { opacity: 0.9; }
+
+    .flatpickr-day.selected, .flatpickr-day.selected:hover {
+      background: var(--primary) !important;
+      border-color: var(--primary) !important;
+    }
+    .fp-footer {
+      display: flex;
+      gap: 8px;
+      padding: 8px;
+      border-top: 1px solid #e6e6e6;
+      background: #fafafa;
+    }
+    .fp-confirm-btn {
+      flex: 1;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 5px;
+      padding: 7px 0;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .fp-confirm-btn:hover { opacity: 0.9; }
+    .fp-clear-btn {
+      background: #e5e5e5;
+      color: var(--text-dark);
+      border: none;
+      border-radius: 5px;
+      padding: 7px 14px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .fp-clear-btn:hover { background: #d5d5d5; }
+
+    .loader {
+      text-align: center;
+      color: var(--primary);
+      font-weight: bold;
+      margin-top: 32px;
+    }
+    .board {
+      display: none;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 20px;
+    }
+    .col {
+      background: var(--col-bg);
+      border-top: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 16px;
+      min-height: 400px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .col-title {
+      font-weight: bold;
+      font-size: 18px;
+      color: var(--primary);
+      margin: 0 0 8px 0;
+      display: flex;
+      align-items: center;
+    }
+    .count-badge {
+      background: white;
+      color: var(--primary);
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      margin-right: 8px;
+    }
+    .task-list { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+    .task-card {
+      background: white;
+      border: 1px solid #e5e7eb;
+      padding: 14px 16px;
+      border-radius: 6px;
+      cursor: grab;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+    .task-card:hover { border-color: var(--hover-item); }
+    .task-card:active { cursor: grabbing; }
+    .task-main { display: flex; align-items: flex-start; gap: 10px; flex: 1; }
+    .task-checkbox {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      cursor: pointer;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+    .task-content { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .task-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+    .urgent-mark { color: var(--danger); font-weight: 900; font-size: 17px; flex-shrink: 0; }
+    .task-due { font-size: 12px; color: #888; }
+    .task-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .card-action-btn { color: #999; cursor: pointer; font-size: 15px; padding: 4px; }
+    .card-action-btn:hover { color: var(--primary); }
+    .move-btn { color: var(--primary); cursor: pointer; font-size: 18px; padding: 4px; }
+    .move-btn:hover { color: var(--hover-item); }
+
+    /* עיצוב תתי-משימות */
+    .subtasks-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--primary);
+      background: #f4f1ee;
+      border: none;
+      border-radius: 4px;
+      padding: 2px 8px;
+      margin-top: 4px;
+      cursor: pointer;
+      width: fit-content;
+      font-weight: 500;
+    }
+    .subtasks-toggle:hover { background: #e8e2dc; }
+
+    .subtasks-list {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed #e5e7eb;
+    }
+    .subtasks-list.open { display: flex; }
+
+    .subtask-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      color: var(--text-dark);
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .subtask-item input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .subtask-item.done span {
+      text-decoration: line-through;
+      opacity: 0.45;
+    }
+
+    .subtask-editor-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .subtask-editor-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f9f8f6;
+      padding: 6px 10px;
+      border-radius: 5px;
+      border: 1px solid #e6e2dc;
+      font-size: 13px;
+    }
+    .subtask-remove-btn {
+      background: none;
+      border: none;
+      color: #999;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .subtask-remove-btn:hover { color: var(--danger); }
+    .subtask-add-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .subtask-add-row input {
+      flex: 1;
+      padding: 6px 10px !important;
+      height: 36px !important;
+      font-size: 14px !important;
+    }
+    .subtask-add-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 5px;
+      padding: 0 12px;
+      height: 36px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .modal-box {
+      background: white;
+      padding: 24px 28px;
+      border-radius: 10px;
+      width: 92%;
+      max-width: 440px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-box h2 { margin-top: 0; color: var(--primary); font-size: 20px; }
+    .field-group { margin-bottom: 14px; text-align: right; }
+    .field-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: var(--text-dark); }
+    .modal-box input[type="text"], .modal-box input[type="url"], .modal-box input[type="email"], .modal-box select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 15px;
+      background: white;
+    }
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f9f8f6;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid #e6e2dc;
+      margin-top: 6px;
+    }
+    .checkbox-group input { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; }
+    .checkbox-group label { margin: 0; font-weight: 500; cursor: pointer; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 18px; }
+    .btn-primary {
+      flex: 1;
+      height: 42px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      flex: 1;
+      height: 42px;
+      background: #e5e5e5;
+      color: var(--text-dark);
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* החשבון המחובר (מתחת לברכה) */
+    .header-email { font-size: 12px; color: #888; margin-top: 2px; direction: ltr; text-align: right; }
+
+    /* גרירה באצבע (טלפון/טאבלט) */
+    @media (hover: none) {
+      .task-card { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    }
+    .task-card.drag-source { opacity: 0.4; }
+    .drag-ghost { box-shadow: 0 10px 24px rgba(0,0,0,0.22); border-color: var(--hover-item); cursor: grabbing; }
+    .col.drag-over { box-shadow: inset 0 0 0 3px var(--hover-item); }
+
+    .signin-text { margin: 0 0 18px; color: #666; }
+    #gsi-button { display: flex; justify-content: center; min-height: 44px; }
+    .signin-msg { display: none; margin-top: 14px; font-size: 14px; color: var(--primary); }
+  </style>
+</head>
+<body>
+  <div style="max-width: 1100px; margin: 0 auto;">
+    <div class="header">
+      <div class="header-right">
+        <div class="header-icon"><i class="fas fa-tasks"></i></div>
+        <div>
+          <h1 id="greeting-title">לוח משימות</h1>
+          <div id="user-email-label" class="header-email"></div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" title="סנכרן עכשיו ממודל" onclick="manualSync()">
+          <i id="sync-icon" class="fas fa-sync-alt"></i>
+        </button>
+        <button class="icon-btn" title="הגדרות מודל, סבבים והתראות" onclick="openSettingsModal()">
+          <i class="fas fa-cog"></i>
+        </button>
+        <button class="icon-btn" title="שינוי שם" onclick="openNameModal()">
+          <i class="fas fa-pen"></i>
+        </button>
+        <button class="icon-btn" id="signout-btn" title="התנתקות / החלפת חשבון" onclick="signOut()" style="display: none;">
+          <i class="fas fa-sign-out-alt"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="controls-wrapper">
+      <div class="top-input-row">
+        <form class="add-form" onsubmit="event.preventDefault(); addTask();">
+          <div class="add-form-main">
+            <input type="text" id="task-input" placeholder="מה צריך לעשות?" autocomplete="off" oninput="toggleDueDrawer()">
+            <button type="submit">הוסף</button>
+          </div>
+          <div id="due-drawer" class="due-drawer">
+            <i class="far fa-calendar-alt"></i>
+            <input type="text" id="task-due-input" placeholder="הגדר מועד סיום (רשות)">
+            <button type="button" id="clear-due-btn" class="clear-due-mini" title="נקה תאריך" onclick="clearAddDue()">
+              <i class="fas fa-times"></i>
+            </button>
+            <div style="width: 100%; border-top: 1px solid #eee; padding-top: 8px; margin-top: 4px;">
+              <div class="subtask-add-row">
+                <input type="text" id="new-subtask-input" placeholder="הוסף תת-משימה (רשות)..." onkeydown="if(event.key==='Enter'){event.preventDefault(); addDraftSubtask('new');}">
+                <button type="button" class="subtask-add-btn" onclick="addDraftSubtask('new')">+ הוסף</button>
+              </div>
+              <div id="new-subtasks-list" class="subtask-editor-list"></div>
+            </div>
+          </div>
+        </form>
+        <button id="bulk-delete-btn" class="bulk-delete-btn" onclick="deleteSelectedTasks()">
+          <i class="fas fa-trash-alt"></i> מחק מסומנות
+        </button>
+      </div>
+    </div>
+
+    <div id="loading" class="loader"><i class="fas fa-spinner fa-spin"></i> טוען ומסנכרן את הלוח האישי שלך...</div>
+
+    <div class="board" id="board-container">
+      <div class="col" data-status="todo" ondrop="drop(event)" ondragover="allowDrop(event)">
+        <h2 class="col-title">לביצוע <span id="count-todo" class="count-badge">0</span></h2>
+        <div id="todo-list" class="task-list"></div>
+      </div>
+      <div class="col" data-status="in-progress" ondrop="drop(event)" ondragover="allowDrop(event)">
+        <h2 class="col-title">בתהליך <span id="count-in-progress" class="count-badge">0</span></h2>
+        <div id="in-progress-list" class="task-list"></div>
+      </div>
+      <div class="col" data-status="done" ondrop="drop(event)" ondragover="allowDrop(event)">
+        <h2 class="col-title">הושלם <span id="count-done" class="count-badge">0</span></h2>
+        <div id="done-list" class="task-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- חלון כניסה עם Google -->
+  <div id="signin-modal" class="modal-overlay">
+    <div class="modal-box" style="text-align: center;">
+      <h2>ברוכים הבאים! 👋</h2>
+      <p class="signin-text">כדי שהלוח יהיה זהה בטלפון, בטאבלט ובמחשב, נכנסים עם חשבון Google.</p>
+      <div id="gsi-button"></div>
+      <div id="signin-msg" class="signin-msg"></div>
+    </div>
+  </div>
+
+  <!-- חלון שם -->
+  <div id="name-modal" class="modal-overlay">
+    <div class="modal-box" style="text-align: center;">
+      <h2>ברוכים הבאים! 👋</h2>
+      <p style="margin: 0 0 14px; color: #666;">איך קוראים לך? השם יישמר עבור הברכה האישית.</p>
+      <form onsubmit="event.preventDefault(); submitName();">
+        <input type="text" id="name-input" placeholder="השם שלך..." autocomplete="off" required>
+        <div class="modal-actions">
+          <button type="submit" class="btn-primary">שמור</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- חלון הגדרות מודל, סבבים והתראות -->
+  <div id="settings-modal" class="modal-overlay">
+    <div class="modal-box">
+      <h2><i class="fas fa-cog"></i> הגדרות מודל והתראות</h2>
+      <form onsubmit="event.preventDefault(); submitSettings();">
+        <div class="field-group">
+          <label>קישור יומן iCal ממודל:</label>
+          <input type="url" id="moodle-url-input" dir="ltr" placeholder="https://moodle.bgu.ac.il/moodle/calendar/export_execute.php?...">
+        </div>
+        <div class="field-group">
+          <label>סבב מעבדה - גיאומכניקה:</label>
+          <select id="geo-round-input">
+            <option value="">הצג הכל (ללא סינון)</option>
+            <option value="1">סבב 1 (קבוצות 1-3)</option>
+            <option value="2">סבב 2 (קבוצות 4-6)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>סבב מעבדה - דינמיקת מבנים:</label>
+          <select id="dyn-round-input">
+            <option value="">הצג הכל (ללא סינון)</option>
+            <option value="1">סבב 1</option>
+            <option value="2">סבב 2</option>
+          </select>
+        </div>
+        <div class="checkbox-group">
+          <input type="checkbox" id="email-notify-input" onchange="toggleEmailInput()">
+          <label for="email-notify-input">הפעל סנכרון ברקע והתראות למייל על מטלות חדשות</label>
+        </div>
+        <div class="field-group" id="email-input-wrapper" style="display: none; margin-top: 10px;">
+          <label>כתובת מייל לקבלת התראות:</label>
+          <input type="email" id="user-email-input" dir="ltr" placeholder="name@example.com">
+        </div>
+        <div class="modal-actions">
+          <button type="submit" class="btn-primary">שמור וסנכרן</button>
+          <button type="button" class="btn-secondary" onclick="closeModal('settings-modal')">ביטול</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- חלון עריכת משימה -->
+  <div id="edit-modal" class="modal-overlay">
+    <div class="modal-box">
+      <h2>עריכת משימה</h2>
+      <form onsubmit="event.preventDefault(); submitEditTask();">
+        <input type="hidden" id="edit-task-id">
+        <div class="field-group">
+          <label>שם המשימה:</label>
+          <input type="text" id="edit-task-title" required>
+        </div>
+        <div class="field-group">
+          <label>מועד סיום (רשות):</label>
+          <input type="text" id="edit-task-due" placeholder="בחר תאריך ושעה...">
+        </div>
+        <div class="field-group">
+          <label>תתי-משימות:</label>
+          <div class="subtask-add-row">
+            <input type="text" id="edit-subtask-input" placeholder="הוסף תת-משימה..." onkeydown="if(event.key==='Enter'){event.preventDefault(); addDraftSubtask('edit');}">
+            <button type="button" class="subtask-add-btn" onclick="addDraftSubtask('edit')">+ הוסף</button>
+          </div>
+          <div id="edit-subtasks-list" class="subtask-editor-list"></div>
+        </div>
+        <div class="modal-actions">
+          <button type="submit" class="btn-primary">עדכן</button>
+          <button type="button" class="btn-secondary" onclick="closeModal('edit-modal')">ביטול</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/he.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="app.js"></script>
+</body>
+</html>

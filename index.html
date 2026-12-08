@@ -373,6 +373,37 @@
     .btn-primary { background: linear-gradient(135deg, var(--accent-2), var(--accent)); color: #fff; box-shadow: 0 10px 24px var(--shadow); }
     .btn-secondary { background: var(--accent-soft); color: var(--accent); }
     .btn-primary:active, .btn-secondary:active { transform: scale(0.97); }
+
+    /* ---- Our pop-up: a cloud that forms in the middle of the screen and bursts into mist when answered ---- */
+    .cloud-pop-overlay {
+      position: fixed; inset: 0; z-index: 1500; display: flex; align-items: center; justify-content: center; padding: 70px 16px 16px;
+      background: var(--scrim); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      animation: fade 220ms ease; transition: opacity 300ms ease;
+    }
+    .cloud-pop-overlay.leaving { opacity: 0; pointer-events: none; }
+    .cloud-pop {
+      position: relative; width: min(100%, 380px);
+      filter: drop-shadow(0 0 1px var(--line)) drop-shadow(0 22px 30px var(--shadow));
+      animation: cloud-form 560ms var(--ease) both;
+      transition: opacity 200ms ease, transform 200ms ease, filter 200ms ease;
+    }
+    @keyframes cloud-form {
+      from { opacity: 0; transform: translateY(10px) scale(0.9); filter: blur(10px) drop-shadow(0 0 1px var(--line)) drop-shadow(0 22px 30px var(--shadow)); }
+      to { opacity: 1; transform: none; filter: blur(0) drop-shadow(0 0 1px var(--line)) drop-shadow(0 22px 30px var(--shadow)); }
+    }
+    .cloud-pop-overlay.leaving .cloud-pop { opacity: 0; transform: scale(1.08); filter: blur(8px) drop-shadow(0 0 1px var(--line)) drop-shadow(0 22px 30px var(--shadow)); }
+    .cloud-pop .puff { position: absolute; border-radius: 50%; background: var(--surface); }
+    .cloud-pop .puff-a { width: 112px; height: 112px; top: -46px; right: 12%; }
+    .cloud-pop .puff-b { width: 156px; height: 156px; top: -74px; left: 30%; }
+    .cloud-pop .puff-c { width: 92px; height: 92px; top: -34px; left: 9%; }
+    .cloud-pop-body {
+      position: relative; background: var(--surface); border-radius: 48px; padding: 30px 26px 24px; text-align: center;
+    }
+    .cloud-pop-text { margin: 0 0 20px; font-size: 17px; font-weight: 600; line-height: 1.55; color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; }
+    .cloud-pop-actions { display: flex; gap: 10px; }
+    .cloud-pop-actions button { border-radius: 999px; }
+    .cloud-pop-actions button:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 40%, transparent); outline-offset: 3px; }
+    .btn-primary.danger { background: linear-gradient(135deg, color-mix(in srgb, var(--danger) 78%, #fff), var(--danger)); box-shadow: 0 10px 24px color-mix(in srgb, var(--danger) 30%, transparent); }
     .modal-text { margin: 0 0 16px; color: var(--muted); }
     #gsi-button { display: flex; justify-content: center; min-height: 44px; }
     /* Google's button is a light-mode frame: matching its colour scheme stops the browser painting a white box behind it at night. */

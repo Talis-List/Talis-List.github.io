@@ -34,6 +34,72 @@
   }
 
   // ===================================================================
+  //  Our own pop-up (a cloud) in place of the browser's built-in dialogs
+  // ===================================================================
+
+  // cloudPopup('text', { ok: 'מחיקה', cancel: 'ביטול', danger: true }) resolves true/false.
+  // Without `cancel` it is a simple notice with one button.
+  function cloudPopup(message, opts) {
+    opts = opts || {};
+    return new Promise(function (resolve) {
+      const before = document.activeElement;
+      const overlay = document.createElement('div');
+      overlay.className = 'cloud-pop-overlay';
+      overlay.innerHTML =
+        '<div class="cloud-pop" role="alertdialog" aria-modal="true">' +
+          '<span class="puff puff-a"></span><span class="puff puff-b"></span><span class="puff puff-c"></span>' +
+          '<div class="cloud-pop-body">' +
+            '<p class="cloud-pop-text"></p>' +
+            '<div class="cloud-pop-actions">' +
+              '<button type="button" class="btn-primary cloud-pop-ok"></button>' +
+              (opts.cancel ? '<button type="button" class="btn-secondary cloud-pop-cancel"></button>' : '') +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      const box = overlay.querySelector('.cloud-pop');
+      const text = overlay.querySelector('.cloud-pop-text');
+      const ok = overlay.querySelector('.cloud-pop-ok');
+      const cancel = overlay.querySelector('.cloud-pop-cancel');
+      text.textContent = message;
+      text.id = 'cloud-pop-text-' + Date.now();
+      box.setAttribute('aria-describedby', text.id);
+      ok.textContent = opts.ok || 'אישור';
+      if (opts.danger) ok.classList.add('danger');
+      if (cancel) cancel.textContent = opts.cancel;
+
+      let done = false;
+      function close(answer) {
+        if (done) return;
+        done = true;
+        document.removeEventListener('keydown', onKey, true);
+        hook('popupClose', box, answer);
+        overlay.classList.add('leaving');
+        setTimeout(function () { overlay.remove(); }, 320);
+        if (before && before.focus) { try { before.focus({ preventScroll: true }); } catch (e) {} }
+        resolve(answer);
+      }
+      function onKey(e) {
+        if (e.key === 'Escape') { e.preventDefault(); close(false); }
+        else if (e.key === 'Enter' && document.activeElement !== (cancel || null)) { e.preventDefault(); close(true); }
+        else if (e.key === 'Tab') {   // keep the focus inside the cloud
+          const items = cancel ? [ok, cancel] : [ok];
+          const i = items.indexOf(document.activeElement);
+          e.preventDefault();
+          items[(i + (e.shiftKey ? items.length - 1 : 1)) % items.length].focus();
+        }
+      }
+      ok.onclick = function () { close(true); };
+      if (cancel) cancel.onclick = function () { close(false); };
+      overlay.addEventListener('click', function (e) { if (e.target === overlay) close(false); });
+      document.addEventListener('keydown', onKey, true);
+      document.body.appendChild(overlay);
+      ok.focus({ preventScroll: true });
+    });
+  }
+  function cloudConfirm(message, opts) { return cloudPopup(message, Object.assign({ cancel: 'ביטול' }, opts)); }
+  function cloudAlert(message) { return cloudPopup(message, {}); }
+
+  // ===================================================================
   //  Talking to the server
   // ===================================================================
 
@@ -199,7 +265,13 @@
 
   function signOut() {
     const email = currentEmail();
-    if (!confirm('להתנתק מהחשבון ' + email + '?')) return;
+    // ⁨…⁩ keep the (English) address whole inside the Hebrew sentence.
+    cloudConfirm('להתנתק מהחשבון ⁨' + email + '⁩?', { ok: 'התנתקות' }).then(function (yes) {
+      if (yes) finishSignOut(email);
+    });
+  }
+
+  function finishSignOut(email) {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(EMAIL_KEY);
     try { localStorage.removeItem(CACHE_PREFIX + email); } catch (e) {}
@@ -497,12 +569,12 @@
         applyServerTasks(res.tasks, sentVersion);
         renderBoard();
         document.getElementById('sync-icon').classList.remove('fa-spin');
-        if (res && res.syncMsg) alert(res.syncMsg);
+        if (res && res.syncMsg) cloudAlert(res.syncMsg);
       })
       .catch(function (err) {
         document.getElementById('sync-icon').classList.remove('fa-spin');
         if (err.code === 'auth') return showSignIn('צריך להתחבר מחדש.');
-        alert('שגיאה: ' + err.message);
+        cloudAlert('שגיאה: ' + err.message);
       });
   }
 
@@ -518,12 +590,12 @@
         applyServerTasks(res.tasks, sentVersion);
         renderBoard();
         document.getElementById('sync-icon').classList.remove('fa-spin');
-        if (res && res.syncMsg) alert(res.syncMsg);
+        if (res && res.syncMsg) cloudAlert(res.syncMsg);
       })
       .catch(function (err) {
         document.getElementById('sync-icon').classList.remove('fa-spin');
         if (err.code === 'auth') return showSignIn('צריך להתחבר מחדש.');
-        alert('שגיאה: ' + err.message);
+        cloudAlert('שגיאה: ' + err.message);
       });
   }
 
@@ -724,7 +796,9 @@
     const checkboxes = document.querySelectorAll('.task-checkbox:checked');
     if (checkboxes.length === 0) return;
 
-    if (confirm('למחוק את ' + checkboxes.length + ' המשימות שסומנו?')) {
+    const question = checkboxes.length === 1 ? 'למחוק את המשימה שסומנה?' : 'למחוק את ' + checkboxes.length + ' המשימות שסומנו?';
+    cloudConfirm(question, { ok: 'מחיקה', danger: true }).then(function (yes) {
+      if (!yes) return;
       const idsToDelete = Array.from(checkboxes).map(function (cb) { return cb.value; });
       hook('beforeDelete', Array.from(checkboxes).map(function (cb) { return cb.closest('.task-card'); }));
       idsToDelete.forEach(function (id) { deletedIds.add(id); });
@@ -732,7 +806,7 @@
       touched();
       renderBoard();
       deleteTasksServer(idsToDelete);
-    }
+    });
   }
 
   // Mouse: the browser's own drag and drop (as before).

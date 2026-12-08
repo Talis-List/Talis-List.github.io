@@ -188,6 +188,11 @@
         setTimeout(function () { burst(r, isDark(), 700, true); }, i * 40);
       });
     },
+    // Our cloud pop-ups burst into mist when answered.
+    popupClose: function (box) {
+      const r = pageRect(box);
+      burst({ left: r.left, top: r.top - 60, width: r.width, height: r.height + 60 }, isDark(), 700);
+    },
     // The first time the board shows, its cards rise in one after another.
     boardShown: function () {
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
